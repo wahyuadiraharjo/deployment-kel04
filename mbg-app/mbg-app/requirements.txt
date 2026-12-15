@@ -1,0 +1,4 @@
+scikit-learn==SESUAIKAN_DENGAN_VERSI_TRAINING
+pandas
+numpy
+joblib
