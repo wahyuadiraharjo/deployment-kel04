@@ -10,7 +10,7 @@ st.set_page_config(page_title="MBG Kelompok 4", layout="wide")
 
 MODEL_FILE = "mbg_random_forest.joblib"
 SCALER_FILE = "scaler_stats.joblib"
-DATA_FILE = "data_dashboard.csv"
+DATA_FILE = Path(__file__).parent / "data_dashboard.csv"
 
 # Nama kolom di data_dashboard.csv. SESUAIKAN bila berbeda (nilai harus belum di-scaling).
 KOL_TIER = "tier"
@@ -75,14 +75,10 @@ def halaman_dashboard():
     st.title("Dashboard data MBG")
     st.caption("Sebaran fitur yang dipakai model dan komposisi tier kepatuhan paket.")
 
-    if Path(DATA_FILE).exists():
-        df = muat_data(DATA_FILE)
-    else:
-        berkas = st.file_uploader("Unggah data_dashboard.csv", type="csv")
-        if berkas is None:
-            st.info("Dashboard muncul setelah data diunggah.")
-            return
-        df = muat_data(berkas)
+    if not Path(DATA_FILE).exists():
+        st.error("data_dashboard.csv belum ada di repository. Simpan di folder yang sama dengan app.py, lalu commit dan push.")
+        return
+    df = muat_data(DATA_FILE)
 
     kurang = [k for k in (KOL_TIER, KOL_SUHU) if k not in df]
     if kurang:
