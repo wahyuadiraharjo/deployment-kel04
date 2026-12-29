@@ -32,6 +32,8 @@ RENTANG = {"suhu": (50.0, 72.0), "waste": (1.0, 28.1), "spoil": (0.43, 5.27), "l
 st.markdown("""<style>
 .block-container {padding-top: 3.5rem; max-width: 1200px;}
 [data-testid="stMetric"] {background:#171B22; border:1px solid #2D333B; border-radius:10px; padding:12px 16px;}
+[data-testid="stMetric"] [data-testid="stMetricLabel"] * {color:#C9D1D9 !important; font-size:0.95rem;}
+[data-testid="stMetric"] [data-testid="stMetricValue"], [data-testid="stMetric"] [data-testid="stMetricValue"] * {color:#FFFFFF !important; font-weight:700;}
 </style>""", unsafe_allow_html=True)
 
 
