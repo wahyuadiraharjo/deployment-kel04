@@ -13,15 +13,19 @@ SCALER_FILE = "scaler_stats.joblib"
 DATA_FILE = Path(__file__).parent / "data_dashboard.csv"
 
 # Nama kolom di data_dashboard.csv. SESUAIKAN bila berbeda (nilai harus belum di-scaling).
-KOL_TIER = "tier"
-KOL_KLASTER = "klaster_wilayah"
-KOL_MODA = "moda_transportasi"
+KOL_TIER = "bgn_program_compliance_tier"
+KOL_KLASTER = "regional_cluster"
+KOL_MODA = "delivery_transport_mode"
 KOL_SUHU = "food_arrival_temperature_celsius"
 KOL_WASTE = "plate_waste_percentage"
 KOL_LOKAL = "local_farmer_sourcing_pct"
 
 TIER = ["Non-Compliant", "Marginal", "Standard", "Exemplary"]  # urutan kode 0-3
 WARNA = dict(zip(TIER, ["#E5534B", "#F0883E", "#3B9AE1", "#3FB950"]))
+
+# Nama panjang di dataset/model menjadi nama singkat di grafik
+PENDEK = {"Non-Compliant-Intervention-Required": "Non-Compliant", "Marginal-Quality-At-Risk": "Marginal",
+          "Standard-Compliant": "Standard", "Exemplary-Gold-Standard": "Exemplary"}
 
 RENTANG = {"suhu": (50.0, 72.0), "waste": (1.0, 28.1), "spoil": (0.43, 5.27), "lokal": (37.0, 100.0)}
 
@@ -46,8 +50,8 @@ def muat_artefak():
 @st.cache_data
 def muat_data(sumber):
     df = pd.read_csv(sumber)
-    if KOL_TIER in df and pd.api.types.is_numeric_dtype(df[KOL_TIER]):
-        df[KOL_TIER] = df[KOL_TIER].map(dict(enumerate(TIER)))
+    if KOL_TIER in df:
+        df[KOL_TIER] = df[KOL_TIER].replace(PENDEK)
     return df
 
 
@@ -183,7 +187,7 @@ def halaman_prediksi():
         X = pd.DataFrame([baris])[fitur]
         kode = int(model.predict(X)[0])
         proba = model.predict_proba(X)[0]
-        nama = [label_names[int(i)] for i in model.classes_]
+        nama = [PENDEK.get(label_names[int(i)], label_names[int(i)]) for i in model.classes_]
 
         st.subheader(f"Prediksi: {label_names[kode]}")
         st.caption(f"Suhu tiba {'di bawah' if suhu < 60 else 'minimal'} 60 °C. Biaya logistik Rp{angka(total - bahan)}.")
